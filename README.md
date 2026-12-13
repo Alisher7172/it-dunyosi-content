@@ -6,10 +6,12 @@ Instagram **@si_dunyosi** uchun o'zbek tilidagi IT ta'lim kontenti. Har bir dars
 
 ```
 brand/                      logotip (PNG + SVG), ranglar
+tools/make_cover.py         muqova (cover) generatori
 lessons/
   NN-nomi/
     caption.md              Instagram matni (izoh + hashtaglar)
     script-uz.md            voiceover skripti (video bo'lsa)
+    cover.jpg               Reel muqovasi (1080x1920)
     slides/ yoki reel.mp4   tayyor natija
     audio/                  ElevenLabs ovozi
     source/                 qayta yaratish uchun manba
@@ -42,7 +44,13 @@ posts-log.md                nashr jurnali (media_id lar)
    ```
    (Playwright va Google Chrome kerak.)
 4. Carousel: `lessons/01-ai-nima/source/make_slides.py` namuna (`rsvg-convert` kerak).
-5. Nashrdan so'ng `posts-log.md` ga media_id qo'shing.
+5. **Muqova (cover):** har bir Reel uchun yarating va `reel.mp4` bilan birga joylang:
+   ```
+   python3 tools/make_cover.py lessons/NN-nomi/cover.jpg --lesson NN --line1 "Birinchi qator" --line2 "Ikkinchi qator" --tag "qisqa izoh"
+   ```
+   Reel nashr qilinganda `cover_url` sifatida shu faylning ommaviy havolasi beriladi
+   (muqovani nashrdan keyin API orqali almashtirib bo'lmaydi, shuning uchun u avval tayyor bo'lishi kerak).
+6. Nashrdan so'ng `posts-log.md` ga media_id qo'shing.
 
 ## Nashr
 
