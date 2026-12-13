@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1E3F"/>
+      <stop offset="1" stop-color="#123C7A"/>
+    </linearGradient>
+    <linearGradient id="ac" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22D3EE"/>
+      <stop offset="1" stop-color="#34D399"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="1080" fill="url(#bg)"/>
+  <g fill="none" stroke="#22D3EE" stroke-opacity="0.12" stroke-width="3">
+    <circle cx="540" cy="540" r="470"/>
+    <circle cx="540" cy="540" r="400"/>
+  </g>
+  <g fill="none" stroke="url(#ac)" stroke-width="64" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="370,400 230,540 370,680"/>
+    <polyline points="710,400 850,540 710,680"/>
+    <line x1="590" y1="360" x2="490" y2="720"/>
+  </g>
+  <text x="540" y="880" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="700" font-size="104" letter-spacing="6" fill="#FFFFFF">IT DUNYOSI</text>
+</svg>
