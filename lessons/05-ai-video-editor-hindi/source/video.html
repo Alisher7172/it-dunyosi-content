@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+:root{--ink:#0F172A;--muted:#5B6578;--teal:#0FB5A6;--green:#22C58B;--coral:#FF7A59;--amber:#FFB547;--violet:#7C5CFF}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;font-family:'DM Sans','Poppins',sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;overflow:hidden;opacity:0;background:linear-gradient(165deg,#FAF7F1 0%,#EEF1F8 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55}
+.grain{position:absolute;inset:0;background-image:radial-gradient(rgba(15,23,42,.045) 1.6px,transparent 2px);background-size:46px 46px}
+.brand{position:absolute;left:70px;top:110px;display:flex;align-items:center;gap:16px;font-weight:700;font-size:30px}
+.brand .mk{width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,var(--teal),var(--green));display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Poppins';font-weight:800;font-size:22px;box-shadow:0 10px 24px rgba(15,181,166,.35)}
+.brand .lt{color:var(--muted);font-weight:500;margin-left:6px}
+.step{position:absolute;left:70px;top:215px;padding:12px 28px;border-radius:30px;font-family:'Poppins';font-weight:800;font-size:30px;letter-spacing:1px;color:#fff;background:linear-gradient(90deg,var(--coral),var(--amber));box-shadow:0 14px 30px rgba(255,122,89,.35)}
+h1{font-family:'Poppins';font-weight:800;letter-spacing:-1.5px;line-height:1.08;position:absolute;left:70px;top:300px;width:940px;font-size:80px}
+.g{background:linear-gradient(90deg,var(--teal),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+.o{background:linear-gradient(90deg,var(--coral),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cap{position:absolute;left:60px;width:960px;top:1400px;padding:26px 40px;border-radius:44px;background:rgba(255,255,255,.93);box-shadow:0 24px 60px rgba(15,23,42,.14);text-align:center;font-weight:700;font-size:42px;line-height:1.3;letter-spacing:-.3px}
+.cap b{color:var(--teal)}
+.persp{position:absolute;inset:0;perspective:2200px}
+.cw{position:absolute;left:0;width:1080px;display:flex;justify-content:center;transform-style:preserve-3d}
+.cv{position:relative;border-radius:30px;overflow:hidden;background:#fff;box-shadow:0 50px 100px rgba(15,23,42,.30),0 0 0 2px rgba(15,23,42,.07)}
+.cv img{display:block;width:100%;height:100%;object-fit:cover}
+.sub{position:absolute;left:50px;width:980px;top:1690px;text-align:center;font-family:'Poppins';font-weight:700;font-size:46px;line-height:1.25;color:#fff;background:rgba(15,23,42,.88);padding:22px 30px;border-radius:36px;opacity:0;z-index:50}
+.term{position:absolute;background:#0D1117;color:#7EE787;font-family:'DejaVu Sans Mono',monospace;font-size:34px;font-weight:700;padding:22px 30px;border-radius:22px;box-shadow:0 30px 60px rgba(15,23,42,.35);z-index:8}
+.term i{color:#8b949e;font-style:normal}
+.float{position:absolute;z-index:9;border-radius:26px;background:#fff;box-shadow:0 30px 70px rgba(15,23,42,.22),0 0 0 2px rgba(15,23,42,.05)}
+.badge{position:absolute;color:#fff;font-weight:800;font-size:32px;padding:14px 26px;border-radius:24px;z-index:9;font-family:'Poppins'}
+.pcard{position:absolute;left:60px;width:960px;background:#fff;border-radius:30px;padding:30px 36px;box-shadow:0 40px 90px rgba(15,23,42,.22),0 0 0 2px rgba(15,23,42,.06);font-size:31px;line-height:1.42;color:#1f2430;z-index:8}
+.pcard .l{white-space:pre-wrap}
+.pcard .h{font-family:'Poppins';font-weight:700;font-size:24px;color:var(--teal);letter-spacing:1px;margin-bottom:10px}
+.r{display:flex;align-items:center;gap:18px;padding:9px 0;font-family:'DM Sans';font-weight:700;font-size:30px}.bx{width:42px;height:42px;border-radius:14px;border:3px solid #cdd3df;display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;flex:none}
+.chk .r{display:flex;align-items:center;gap:18px;padding:11px 0}
+.chk .bx{width:42px;height:42px;border-radius:14px;border:3px solid #cdd3df;display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;flex:none;transition:none}
+.star{position:absolute;color:var(--amber);font-size:46px;text-shadow:0 0 18px rgba(255,181,71,.8);z-index:9}
+.pill{position:absolute;font-family:'Poppins';font-weight:800;color:#fff;background:linear-gradient(90deg,#FF4D4D,#FF7A59);border-radius:60px;box-shadow:0 24px 50px rgba(255,77,77,.4);text-align:center}
+.lab{position:absolute;z-index:9;font-family:'Poppins';font-weight:800;font-size:28px;padding:10px 22px;border-radius:20px;color:#fff}
+</style></head><body>
+<div id="root"></div>
+<div class="sub" id="sub"></div>
+<script>
+const FPS=30;
+const SC=[0,7.3,13.6,27.1,34.2,42.2,51.1,57.2,66.2], END=70.3;
+const SENT=[[0,2.36,"Turn Claude into your own video editor!"],[2.56,5.44,"No course needed, just a few minutes."],[5.52,7.52,"Let's see how."],[7.56,8.64,"Step one."],[8.76,13.2,"Go to claude.com/download and download the Claude app."],[13.84,14.96,"Step two."],[15.04,19.36,"Now we'll install ffmpeg to cut the video."],[19.44,22.24,"Search PowerShell and open it,"],[22.32,26.72,"then run this command: winget install ffmpeg."],[27.36,28.08,"Step three."],[28.56,34.4,"Create a folder, like video-editor, and put your video in it."],[34.48,35.6,"Step four."],[35.68,42.4,"Open a new session in Claude, press plus, choose Add folder, and add that folder."],[42.43,43.52,"Step five."],[43.6,51.28,"Now write one easy prompt: cut the silences, add subtitles, and save in 9:16."],[51.36,57.36,"Claude makes a plan, checks the tools, and prepares your video."],[57.44,62.0,"Here's the result. Original on the left, edited on the right."],[62.08,66.4,"Silences cut, subtitles added, and the format is vertical."],[66.42,67.68,"Want the full prompt?"],[67.72,69.28,"Comment \u201ceditor\u201d!"]];
+const CH=[];
+for(const [a,b,tx] of SENT){const w=tx.split(' ');const n=Math.ceil(w.length/5);const per=Math.ceil(w.length/n);const tot=tx.length;let pos=0;
+ for(let k=0;k<w.length;k+=per){const part=w.slice(k,k+per);const len=part.join(' ').length+1;CH.push([a+(b-a)*pos/tot,a+(b-a)*Math.min(1,(pos+len)/tot),part]);pos+=len;}}
+const E=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
+const B=x=>{x=Math.min(1,Math.max(0,x));const c=1.70158*1.2;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const CL={c1:189,c2a:174,c2b:231,c3:212,c4:240,raw:150,ed:89,edb:89};
+// scenes definition
+const PROMPT="Edit raw.mp4 in this folder. First give me a short plan, then do it:\n1. Cut the silences and mistakes.\n2. Add subtitles: big white letters, the spoken word in yellow.\n3. Export in 9:16, 1080x1920.\n4. Save the result as edited.mp4.\nUse ffmpeg.";
+const S=[
+ {pill:null,h:"Turn Claude into a <span class='g'>video editor</span>",cap:"No course. Just minutes.",blobs:['#BDEFE6','#FFD2C2']},
+ {pill:"STEP 1",h:"Download the <span class='g'>Claude app</span>",cap:"claude.com/download \u2192 <b>Download</b>",blobs:['#BDEFE6','#FFD2C2']},
+ {pill:"STEP 2",h:"Install <span class='o'>ffmpeg</span>",cap:"Open PowerShell and run one command",blobs:['#FFD2C2','#D9D2FF']},
+ {pill:"STEP 3",h:"Make a <span class='g'>work folder</span>",cap:"Name it <b>video-editor</b>. Drop your video in",blobs:['#BDEFE6','#FFE7B8']},
+ {pill:"STEP 4",h:"Connect the folder to <span class='g'>Claude</span>",cap:"<b>+</b> button \u2192 <b>Add folder</b>",blobs:['#D9D2FF','#BDEFE6']},
+ {pill:"STEP 5",h:"Write one simple <span class='o'>prompt</span>",cap:"Plain English is enough",blobs:['#FFD2C2','#BDEFE6']},
+ {pill:"STEP 6",h:"Claude <span class='g'>does the work</span>",cap:"Plan \u2192 cut \u2192 subtitles \u2192 export",blobs:['#BDEFE6','#FFE7B8']},
+ {pill:"RESULT",h:"<span class='o'>Before</span> and <span class='g'>after</span>",cap:"Silences cut, subtitles added, 9:16 format",blobs:['#FFD2C2','#BDEFE6']},
+ {pill:"BONUS",h:"Want the full <span class='g'>prompt?</span>",cap:"Comment <b>\u201cEDITOR\u201d</b>",blobs:['#D9D2FF','#FFD2C2']}
+];
+// clips per scene: [clipName, from, to, w, h, top, extra]
+const CLIPS=[
+ [],
+ [['c1',7.3,13.6,960,448,640]],
+ [['c2a',13.6,19.4,840,574,600],['c2b',19.4,27.1,960,384,640]],
+ [['c3',27.1,34.2,960,448,640]],
+ [['c4',34.2,42.2,960,480,640]],
+ [],[],[],[]
+];
+const root=document.getElementById('root');
+const R=[],IM={};
+S.forEach((s,i)=>{
+ const d=document.createElement('section');d.className='scene';
+ let h=`<div class="blob" style="left:-200px;top:500px;width:700px;height:700px;background:${s.blobs[0]}"></div><div class="blob" style="right:-250px;top:1000px;width:800px;height:800px;background:${s.blobs[1]}"></div><div class="grain"></div>`;
+ h+=`<div class="brand"><div class="mk">&lt;/&gt;</div>IT Dunyosi <span class="lt">· Lesson 05</span></div>`;
+ if(s.pill)h+=`<div class="step">${s.pill}</div>`;
+ h+=`<h1 style="${s.pill?'':'top:240px;font-size:92px'}">${s.h}</h1>`;
+ h+=`<div class="persp">`;
+ CLIPS[i].forEach((c,k)=>{h+=`<div class="cw" style="top:${c[5]}px" data-k="${k}"><div class="cv" style="width:${c[3]}px;height:${c[4]}px"><img id="im_${i}_${k}"></div></div>`;});
+ h+=`</div><div class="cap">${s.cap}</div>`;
+ d.innerHTML=h;root.appendChild(d);R.push(d);
+});
+const $=(i,q)=>R[i].querySelector(q);
+function add(i,html){const w=document.createElement('div');w.innerHTML=html;const e=w.firstElementChild;R[i].appendChild(e);return e;}
+// extras
+const X={};
+// S0 hero: portrait edited + raw behind
+{const s=R[0];
+ const p=document.createElement('div');p.className='persp';p.innerHTML=`
+  <div id="h_raw" class="cv" style="position:absolute;left:40px;top:680px;width:540px;height:304px"><img id="im_0_raw"></div>
+  <div id="h_ed" class="cv" style="position:absolute;left:600px;top:700px;width:400px;height:711px;border-radius:36px"><img id="im_0_edb"></div>`;
+ s.appendChild(p);X.hraw=p.querySelector('#h_raw');X.hed=p.querySelector('#h_ed');
+ X.l0a=add(0,`<div class="lab" style="left:60px;top:1000px;background:#8a93a6">ORIGINAL</div>`);
+ X.l0b=add(0,`<div class="lab" style="left:620px;top:640px;background:linear-gradient(90deg,var(--teal),var(--green))">EDITED BY CLAUDE</div>`);
+ X.st0=[add(0,`<div class="star" style="left:560px;top:610px">✦</div>`),add(0,`<div class="star" style="left:960px;top:1020px;font-size:60px">✦</div>`),add(0,`<div class="star" style="left:80px;top:1250px;font-size:36px">✦</div>`)];
+ X.arrow=add(0,`<div class="float" style="left:200px;top:1100px;padding:18px 30px;font-family:Poppins;font-weight:800;font-size:40px;color:#0FB5A6">⚡ auto edit</div>`);
+}
+// S1 floating url chip
+X.url=add(1,`<div class="float" style="left:90px;top:1150px;padding:16px 26px;font-family:'DM Sans';font-weight:700;font-size:32px;z-index:9"><span style="color:var(--teal)">⬇</span> claude.com/download</div>`);
+// S2 terminal
+X.term=add(2,`<div class="term" style="left:90px;top:1060px"><i>PS&gt;</i> winget install ffmpeg</div>`);
+X.ok2=add(2,`<div class="badge" style="right:80px;top:1190px;background:linear-gradient(90deg,var(--green),var(--teal))">✓ installed</div>`);
+// S3 folder + file
+X.fold=add(3,`<div class="float" style="left:80px;top:1130px;padding:20px 30px;font-family:Poppins;font-weight:700;font-size:36px;display:flex;align-items:center;gap:16px"><span style="font-size:46px">📁</span>video-editor</div>`);
+X.file=add(3,`<div class="float" style="left:560px;top:960px;padding:16px 26px;font-family:'DM Sans';font-weight:700;font-size:34px;display:flex;align-items:center;gap:12px;background:#FFF3D6"><span style="font-size:40px">🎬</span>raw.mp4</div>`);
+// S4 badge
+X.badge4=add(4,`<div class="badge" style="left:80px;top:1190px;background:linear-gradient(90deg,var(--violet),var(--teal))">📁 Add folder</div>`);
+X.pick4=add(4,`<div class="float" style="right:70px;top:1130px;padding:16px 26px;font-family:Poppins;font-weight:700;font-size:32px">video-editor <span style="color:var(--green)">✓</span></div>`);
+// S5 prompt card
+X.pc=add(5,`<div class="pcard" style="top:600px;min-height:640px;font-size:36px"><div class="h">NEW SESSION · PROMPT</div><div class="l" id="ptxt"></div></div>`);
+// S6 checklist
+X.chk=add(6,`<div class="pcard" style="top:580px;font-family:Lora,serif;padding:0;overflow:hidden;font-size:32px"><div style="height:54px;background:#EFEDE6;display:flex;align-items:center;padding-left:22px;gap:10px"><i style="width:15px;height:15px;border-radius:50%;background:#FF6B5E"></i><i style="width:15px;height:15px;border-radius:50%;background:#FFC24B"></i><i style="width:15px;height:15px;border-radius:50%;background:#34C759"></i><span style="margin-left:18px;font-family:Poppins;font-weight:700;font-size:22px;color:#6b7280">Claude</span></div><div style="padding:28px 34px"><div style="margin-left:auto;max-width:80%;background:#EFEDE6;border-radius:24px;padding:16px 24px;font-family:'DM Sans';font-size:28px">Edit raw.mp4 in this folder. Plan first, then do it.</div><div style="margin:26px 0 12px;font-weight:600">Quick plan:</div><div id="plan"><div class="r"><div class="bx"></div>Find raw.mp4, check ffmpeg</div><div class="r"><div class="bx"></div>Cut silences and mistakes</div><div class="r"><div class="bx"></div>Add yellow word-highlight subtitles</div><div class="r"><div class="bx"></div>Export 1080x1920 as edited.mp4</div></div><div id="done" style="margin-top:22px;background:#E8F8F1;border:2px solid #22C58B;border-radius:22px;padding:18px 24px;font-family:'DM Sans';font-weight:700;font-size:28px;color:#0b6f4e">✓ Done. Saved edited.mp4 (1080x1920, 9:16)</div></div></div><div style="position:absolute;left:0;right:0;bottom:-44px;text-align:center;font-family:'DM Sans';font-size:20px;color:#8a93a6;font-weight:600">Illustrative interface</div>`);
+// S7 before/after
+{const s=R[7];const p=document.createElement('div');p.className='persp';p.innerHTML=`
+ <div id="b_raw" class="cv" style="position:absolute;left:40px;top:640px;width:460px;height:259px"><img id="im_7_raw"></div>
+ <div id="b_ed" class="cv" style="position:absolute;left:540px;top:600px;width:460px;height:818px;border-radius:38px"><img id="im_7_edb"><div id="edsub" style="position:absolute;left:0;right:0;top:590px;text-align:center;font-family:Poppins;font-weight:800;font-size:34px;line-height:1.2;color:#fff;text-shadow:0 3px 8px rgba(0,0,0,.7);-webkit-text-stroke:1px rgba(0,0,0,.5)"></div>`;
+ s.appendChild(p);X.braw=p.querySelector('#b_raw');X.bed=p.querySelector('#b_ed');
+ X.l7a=add(7,`<div class="lab" style="left:60px;top:930px;background:#8a93a6">BEFORE</div>`);
+ X.l7b=add(7,`<div class="lab" style="left:560px;top:540px;background:linear-gradient(90deg,var(--teal),var(--green))">AFTER</div>`);
+ X.l7c=add(7,`<div class="float" style="left:50px;top:1040px;width:420px;padding:22px 26px;font-weight:700;font-size:30px;line-height:1.4"><div>✂️ Silences cut</div><div>💬 Subtitles added</div><div>📱 9:16 vertical</div></div>`);
+ X.st7=add(7,`<div class="star" style="left:970px;top:560px">✦</div>`);
+}
+// S8 CTA
+X.cta=add(8,`<div class="pill" style="left:90px;top:760px;width:900px;padding:46px 20px;font-size:64px">COMMENT<br>“EDITOR”</div>`);
+X.cm=add(8,`<div class="float" style="left:150px;top:1130px;width:780px;padding:26px 34px;font-size:36px;font-weight:700;display:flex;align-items:center;gap:20px"><span style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--coral));display:inline-block"></span><span style="color:#94a3b8;font-weight:500">Add a comment…</span><span id="typ" style="color:var(--ink);margin-left:-14px"></span></div>`);
+X.st8=[add(8,`<div class="star" style="left:80px;top:700px">✦</div>`),add(8,`<div class="star" style="left:960px;top:1240px;font-size:60px">✦</div>`)];
+X.ar8=add(8,`<div class="float" style="left:300px;top:540px;padding:16px 30px;font-family:Poppins;font-weight:800;font-size:38px;color:#FF4D4D;">I'll send you the prompt 👇</div>`);
+
+function show(el,t,t0,o={}){ if(!el)return; const d=o.d||0.7,k=o.k||'up'; const p=(t-t0)/d;
+ const e=E(p), b=B(p); let ty=0,tx=0,sc=1,op=Math.min(1,Math.max(0,p*2.2));
+ if(k=='up'){ty=(1-e)*(o.dy||90);} if(k=='pop'){sc=0.6+0.4*b;op=Math.min(1,Math.max(0,p*3));}
+ if(k=='left'){tx=-(1-e)*(o.dx||200);} if(k=='right'){tx=(1-e)*(o.dx||200);}
+ if(t<t0){op=0;} if(o.end&&t>o.end){op=0;}
+ el.style.opacity=op; el.style.translate=`${tx}px ${ty}px`; el.style.scale=sc;}
+function setFrame(img,name,idx,loop){const n=CL[name];if(loop)idx=((idx%n)+n)%n;else idx=Math.min(n-1,Math.max(0,idx));const u=`clips/${name}/${String(idx+1).padStart(4,'0')}.jpg`; if(img.dataset.u!==u){img.src=u;img.dataset.u=u;}}
+const bobE=(el,t,a,ph)=>{el.style.translate=`0px ${Math.sin(t*2+ph)*a}px`;};
+function frame(t){
+ const imgs=[];
+ for(let i=0;i<R.length;i++){const a=SC[i];let op=0; if(t>=a-0.001)op=Math.min(1,(t-a)/0.35+(i==0?1:0)); if(i<R.length-1&&t>SC[i+1]+0.45)op=0; R[i].style.opacity=op; R[i].style.zIndex=i;
+  const b=i<R.length-1?SC[i+1]:END; const p=Math.min(1,Math.max(0,(t-a)/(b-a)));
+  const pe=R[i].querySelector('.persp'); if(pe)pe.style.transform=`scale(${1+0.035*p}) translateY(${-12*p}px)`;
+  const h=R[i].querySelector('h1'); show(h,t,a+0.15,{dy:60}); show(R[i].querySelector('.step'),t,a+0.05,{k:'pop',d:.45}); show(R[i].querySelector('.brand'),t,a+0.05,{d:.4,dy:0});
+  show(R[i].querySelector('.cap'),t,a+1.0,{dy:50,d:.6});
+ }
+ // clip cards
+ for(let i=0;i<CLIPS.length;i++){CLIPS[i].forEach((c,k)=>{const w=R[i].querySelector(`.cw[data-k="${k}"]`);const img=document.getElementById(`im_${i}_${k}`);
+   const vis=t>=c[1]-0.001&&t<c[2]+0.2; const cv=w.firstChild;
+   if(!vis){w.style.opacity=0;return;} const p=(t-c[1])/0.7; const sc=0.7+0.3*B(p);
+   w.style.opacity=Math.min(1,Math.max(0,p*2.5)); if(k>0||t<c[2]){}
+   const fade=t>c[2]-0.15?Math.max(0,(c[2]+0.2-t)/0.35):1; w.style.opacity=Math.min(1,Math.max(0,p*2.5))*fade;
+   w.style.transform=`rotateX(${3.5}deg) rotateY(${-4+Math.sin(t*1.3)*1.5}deg) scale(${sc}) translateY(${Math.sin(t*1.6)*6+(1-E(p))*70}px)`;
+   setFrame(img,c[0],Math.floor((t-c[1])*FPS),false);imgs.push(img);});}
+ // S0
+ {const T=SC[0];
+  show(X.hraw,t,T+0.6,{k:'left',dx:300,d:.9}); show(X.hed,t,T+1.0,{k:'right',dx:300,d:.9});
+  X.hraw.style.rotate=`${-4}deg`; X.hed.style.rotate=`${3+Math.sin(t*1.5)}deg`;
+  show(X.l0a,t,T+1.6,{k:'pop',d:.4}); show(X.l0b,t,T+2.0,{k:'pop',d:.4}); show(X.arrow,t,T+2.4,{k:'pop',d:.5});
+  X.st0.forEach((e,i)=>show(e,t,T+2.8+i*.3,{k:'pop',d:.4}));
+  const i1=document.getElementById('im_0_raw'),i2=document.getElementById('im_0_edb'); setFrame(i1,'raw',Math.floor(t*FPS),true); setFrame(i2,'edb',Math.floor(t*FPS),true); imgs.push(i1,i2);}
+ // S1
+ show(X.url,t,SC[1]+2.4,{k:'pop',d:.5});
+ // S2
+ show(X.term,t,22.9,{k:'pop',d:.5}); show(X.ok2,t,26.4,{k:'pop',d:.5});
+ // S3
+ show(X.fold,t,SC[3]+1.2,{k:'pop',d:.5}); {const p=E((t-32.1)/0.9); X.file.style.opacity=Math.min(1,Math.max(0,(t-31.9)*4)); X.file.style.translate=`${-(1-p)*0}px ${-(1-p)*-170}px`; X.file.style.scale=1;}
+ // S4
+ show(X.badge4,t,39.0,{k:'pop',d:.5}); show(X.pick4,t,41.0,{k:'pop',d:.5});
+ // S5
+ show(X.pc,t,SC[5]+0.4,{dy:80,d:.7});
+ {const tot=PROMPT.length;const p=Math.min(1,Math.max(0,(t-43.6)/6.8));document.getElementById('ptxt').textContent=PROMPT.slice(0,Math.floor(p*tot))+(p<1&&p>0?'▌':'');}
+ // S6
+ show(X.chk,t,SC[6]+0.5,{k:'pop',d:.6}); X.chk.style.translate=`0px ${Math.sin(t*1.7)*6}px`; document.getElementById('done').style.opacity=t>56.3?1:0;
+ [...X.chk.querySelectorAll('.bx')].forEach((b,i)=>{const on=t>52.0+i*1.2;b.style.background=on?'linear-gradient(135deg,#0FB5A6,#22C58B)':'transparent';b.style.borderColor=on?'transparent':'#cdd3df';b.textContent=on?'✓':'';});
+ // S7
+ {const T=SC[7];show(X.braw,t,T+0.4,{k:'left',dx:260,d:.8}); show(X.bed,t,T+0.7,{k:'right',dx:260,d:.8});
+  X.braw.style.rotate='-4deg'; X.bed.style.rotate=`${2+Math.sin(t*1.4)*.8}deg`;
+  show(X.l7a,t,T+1.2,{k:'pop',d:.4}); show(X.l7b,t,T+1.6,{k:'pop',d:.4}); show(X.l7c,t,T+2.6,{k:'pop',d:.5}); show(X.st7,t,T+3.4,{k:'pop',d:.4});
+  const i1=document.getElementById('im_7_raw'),i2=document.getElementById('im_7_edb'); setFrame(i1,'raw',Math.floor((t-T)*FPS),true); setFrame(i2,'edb',Math.floor((t-T)*FPS),true); imgs.push(i1,i2);
+  const PH=['Turn Claude into','your video editor','in just minutes','no course needed'];const ph=PH[Math.max(0,Math.floor((t-T)/1.1))%4];const wd=ph.split(' ');const hi=Math.max(0,Math.floor((Math.max(0,t-T)%1.1)/1.1*wd.length));document.getElementById('edsub').innerHTML=wd.map((w,i)=>i==hi?`<span style="color:#FFD400">${w}</span>`:w).join(' ');}
+ // S8
+ {const T=SC[8];show(X.cta,t,T+0.6,{k:'pop',d:.6}); X.cta.style.rotate=`${Math.sin(t*2)*1.2}deg`; show(X.ar8,t,T+1.8,{k:'pop',d:.5}); show(X.cm,t,T+2.2,{dy:60,d:.6});
+  const w="editor";const p=Math.min(1,Math.max(0,(t-(T+3.0))/1.0));document.getElementById('typ').textContent=w.slice(0,Math.floor(p*w.length));
+  X.st8.forEach((e,i)=>show(e,t,T+2+i*.4,{k:'pop',d:.4}));}
+ // subtitle
+ const sub=document.getElementById('sub'); let cur=null; for(const c of CH){ if(t>=c[0]-0.05&&t<=c[1]+0.25)cur=c; }
+ if(cur){ const n=cur[2].length; const prog=Math.min(1,(t-cur[0])/Math.max(.2,(cur[1]-cur[0]))); const hi=Math.min(n-1,Math.floor(prog*n));
+  sub.innerHTML=cur[2].map((w,i)=>i==hi?`<span style="color:#34E0C0">${w}</span>`:w).join(' '); sub.style.opacity=1;} else sub.style.opacity=0;
+ return imgs;
+}
+async function frameAsync(t){const imgs=frame(t);await Promise.all(imgs.map(i=>i.decode().catch(()=>{})));}
+window.frame=frame;window.frameAsync=frameAsync;
+const P=new URLSearchParams(location.search);frame(parseFloat(P.get('t')||0));
+</script></body></html>
