@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0}
+html,body{width:720px;height:1280px;overflow:hidden;background:#000}
+svg{display:block;width:720px;height:1280px}
+.s{stroke:var(--S);stroke-width:var(--sw);stroke-linejoin:round;stroke-linecap:round}
+.wall{fill:var(--wall)}.floor{fill:var(--floor)}.skin{fill:var(--skin)}.hair{fill:var(--hair)}.shirt{fill:var(--shirt)}.pants{fill:var(--pants)}.shoe{fill:var(--shoe)}
+.lap{fill:var(--lap)}.paper{fill:var(--paper)}.desk{fill:var(--desk)}.mon{fill:var(--mon)}.plant{fill:var(--plant)}.pot{fill:var(--pot)}.win{fill:var(--win)}.clock{fill:var(--clock)}.poster{fill:var(--poster)}.shelf{fill:var(--shelf)}.chair{fill:var(--chair)}
+.t{font-family:'DejaVu Sans Mono',monospace;fill:var(--S);stroke:none}
+.bp{display:none}
+body.blueprint .bp{display:inline}
+</style></head><body>
+<svg id="svg" viewBox="0 0 720 1280" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2"/></pattern>
+<pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="2.2" fill="rgba(0,0,0,.35)"/></pattern>
+<filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .35 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+</defs>
+<rect id="bgfill" width="720" height="1280" class="wall"/>
+<g id="bg"></g>
+<rect id="floorR" y="900" width="720" height="380" class="floor"/>
+<path id="floorLines" d="" stroke="rgba(0,0,0,.18)" stroke-width="3" fill="none"/>
+<ellipse id="shadow" cx="360" cy="1030" rx="170" ry="26" fill="rgba(0,0,0,.28)"/>
+<g id="char"></g>
+<rect id="overlay" width="720" height="1280" fill="url(#grid)" opacity="0"/>
+<rect id="dotsO" width="720" height="1280" fill="url(#dots)" opacity="0"/>
+<rect id="paperO" width="720" height="1280" fill="#fff" filter="url(#paper)" opacity="0"/>
+<g id="ann" class="bp" fill="none" stroke="#fff" stroke-width="2.5"></g>
+</svg>
+<script>
+const TH={
+ flat:{wall:'#F6EFE3',floor:'#D9A66B',skin:'#F2C3A0',hair:'#2B2A33',shirt:'#FFFFFF',pants:'#34415E',shoe:'#F4F4F4',lap:'#B9C2CF',paper:'#FFFFFF',desk:'#C58A55',mon:'#26324A',plant:'#3FA66B',pot:'#E9E2D6',win:'#BFE3F5',clock:'#FFFFFF',poster:'#FFD36B',shelf:'#B67B49',chair:'#3A4256',S:'none',sw:0},
+ pixel:{wall:'#F2D9A0',floor:'#B8794A',skin:'#F6C79B',hair:'#3B2A1E',shirt:'#FFFFFF',pants:'#3550A0',shoe:'#F0F0F0',lap:'#AEB7C4',paper:'#FFFFFF',desk:'#8F5A33',mon:'#1E2A44',plant:'#2FA050',pot:'#E0E0D0',win:'#7CC8F0',clock:'#FFFFFF',poster:'#F2C14B',shelf:'#8F5A33',chair:'#32384C',S:'#1c1c28',sw:4},
+ neon:{wall:'#0B0B1E',floor:'#120F2E',skin:'#1a1030',hair:'#1a1030',shirt:'#150f33',pants:'#100c28',shoe:'#150f33',lap:'#0f1a33',paper:'#14102e',desk:'#110e2b',mon:'#06141f',plant:'#0b2a22',pot:'#150f33',win:'#0e1030',clock:'#0b0b1e',poster:'#150f33',shelf:'#110e2b',chair:'#110e2b',S:'#2EF2FF',sw:5},
+ blueprint:{wall:'#0E4DA4',floor:'#0E4DA4',skin:'none',hair:'none',shirt:'none',pants:'none',shoe:'none',lap:'none',paper:'none',desk:'none',mon:'none',plant:'none',pot:'none',win:'none',clock:'none',poster:'none',shelf:'none',chair:'none',S:'#EAF4FF',sw:3.5},
+ paper:{wall:'#F7E6C4',floor:'#C9895A',skin:'#F4B999',hair:'#4A3B35',shirt:'#FFFFFF',pants:'#3E6FB0',shoe:'#E8E3DA',lap:'#9AA6B5',paper:'#FFFDF5',desk:'#B7713F',mon:'#31405E',plant:'#4DAA64',pot:'#E96A4C',win:'#9AD4EE',clock:'#FFFFFF',poster:'#F4B740',shelf:'#9E6A3D',chair:'#E96A4C',S:'none',sw:0},
+ vector:{wall:'#EAF3FF',floor:'#FFD9A8',skin:'#FFBF9B',hair:'#243B6B',shirt:'#FF6B6B',pants:'#2D4A8A',shoe:'#243B6B',lap:'#C7D2E6',paper:'#FFFFFF',desk:'#FFB86B',mon:'#1F2F55',plant:'#2EC4A0',pot:'#FF9F6B',win:'#B5E1FF',clock:'#FFFFFF',poster:'#7C5CFF',shelf:'#FFB86B',chair:'#4A5D9A',S:'none',sw:0}
+};
+function bgShapes(ox){return `<g transform="translate(${ox},0)">
+ <rect class="win s" x="60" y="130" width="250" height="360" rx="10"/><path class="s" d="M185 130V490M60 310H310" fill="none"/>
+ <path class="bp" fill="none" d="M80 420L110 380L140 420M170 420L190 360L215 420M240 420L265 390L290 420" stroke="#fff"/>
+ <rect class="poster s" x="390" y="170" width="170" height="230" rx="6"/><path class="s" d="M410 360L470 270L510 330L540 290V380H410Z" fill="rgba(255,255,255,.5)"/>
+ <circle class="clock s" cx="660" cy="190" r="62"/><path class="s" d="M660 190V150M660 190L690 205" fill="none"/>
+ <rect class="shelf s" x="780" y="260" width="230" height="640"/><path class="s" d="M780 400H1010M780 540H1010M780 680H1010" fill="none"/>
+ <rect class="poster s" x="800" y="300" width="30" height="100"/><rect class="plant s" x="840" y="320" width="34" height="80"/><rect class="clock s" x="884" y="310" width="40" height="90"/><rect class="poster s" x="940" y="330" width="50" height="70"/>
+ <rect class="paper s" x="800" y="450" width="80" height="90"/><rect class="poster s" x="890" y="440" width="90" height="100"/>
+ <path class="plant s" d="M1130 900C1060 780 1060 640 1130 560C1200 640 1200 780 1130 900Z"/><path class="plant s" d="M1130 900C1040 840 1000 720 1020 640C1100 700 1130 800 1130 900Z"/><path class="plant s" d="M1130 900C1220 840 1260 720 1240 640C1160 700 1130 800 1130 900Z"/>
+ <path class="pot s" d="M1070 900H1190L1170 1010H1090Z"/>
+ <rect class="desk s" x="1250" y="600" width="400" height="36"/><rect class="desk s" x="1270" y="636" width="26" height="300"/><rect class="desk s" x="1610" y="636" width="26" height="300"/>
+ <rect class="mon s" x="1330" y="440" width="230" height="150" rx="10"/><rect class="s" x="1435" y="590" width="20" height="14" fill="none"/>
+ <path d="M1350 475H1450M1350 505H1500M1350 535H1420" stroke="#6FE3A8" stroke-width="6" stroke-linecap="round" class="code"/>
+ <rect class="chair s" x="1180" y="650" width="70" height="170" rx="22"/><rect class="chair s" x="1170" y="820" width="100" height="26" rx="12"/>
+</g>`;}
+document.getElementById('bg').innerHTML=bgShapes(0)+bgShapes(1440);
+const C=document.getElementById('char');
+C.innerHTML=`
+<g id="body">
+ <g id="legB" class="lg"><g id="thighB"><path class="pants s" d="M-26 0H26L22 150H-22Z"/><g id="shinB" transform="translate(0,150)"><path class="pants s" d="M-22 0H22L18 150H-18Z"/><path class="shoe s" d="M-20 138H18L62 150Q76 160 60 176H-22Z"/></g></g></g>
+ <g id="armB"><path class="shirt s" d="M-14 -245L24 -245L40 -130L8 -122Z" transform="rotate(8)"/><circle class="skin s" cx="38" cy="-118" r="18"/></g>
+ <g id="torso"><path class="shirt s" d="M-52 0L52 0L58 -160Q58 -250 0 -250Q-58 -250 -58 -160Z"/><path class="s" d="M10 -250L22 -170L0 -150L-12 -170Z" fill="var(--S)" opacity=".0"/><path d="M-20 -250L0 -218L20 -250" class="s" fill="none"/></g>
+ <g id="legF" class="lg"><g id="thighF"><path class="pants s" d="M-28 0H28L24 150H-24Z"/><g id="shinF" transform="translate(0,150)"><path class="pants s" d="M-24 0H24L20 150H-20Z"/><path class="shoe s" d="M-22 138H20L66 150Q80 160 64 178H-24Z"/></g></g></g>
+ <g id="papers"><rect class="paper s" x="40" y="-230" width="62" height="86" rx="4" transform="rotate(10 40 -230)"/><rect class="paper s" x="46" y="-236" width="62" height="86" rx="4" transform="rotate(6 46 -236)"/><path d="M58 -208H96M58 -190H96M58 -172H90" stroke="#9aa" stroke-width="3" fill="none" class="line"/></g>
+ <g id="lap"><rect class="lap s" x="-86" y="-190" width="150" height="104" rx="10" transform="rotate(-6 -10 -140)"/><circle cx="-12" cy="-142" r="9" fill="rgba(255,255,255,.55)" class="logo"/></g>
+ <g id="armF"><path class="shirt s" d="M-22 -245L22 -245L34 -130L-12 -122Z" transform="rotate(-4)"/><circle class="skin s" cx="14" cy="-116" r="19"/></g>
+ <g id="head"><rect class="skin s" x="-16" y="-290" width="32" height="48"/><circle class="skin s" cx="0" cy="-330" r="60"/><path class="hair s" d="M-62 -335Q-60 -405 4 -400Q64 -396 62 -340Q30 -372 -8 -352Q-34 -340 -62 -335Z"/><circle cx="26" cy="-336" r="6" fill="#1b1b22" class="eye"/><path d="M12 -300Q30 -288 46 -302" stroke="#1b1b22" stroke-width="4" fill="none" stroke-linecap="round" class="mouth"/></g>
+</g>`;
+const bgG=document.getElementById('bg');
+let curTheme='flat';
+function applyTheme(n){curTheme=n;const T=TH[n];const r=document.documentElement.style;for(const k in T)r.setProperty('--'+k,T[k]);document.body.className=n;
+ const ov=document.getElementById('overlay'),dt=document.getElementById('dotsO'),po=document.getElementById('paperO'),ann=document.getElementById('ann');
+ ov.setAttribute('opacity',n=='blueprint'?1:0);dt.setAttribute('opacity',n=='paper'?0:0);po.setAttribute('opacity',n=='paper'?1:0);
+ document.getElementById('shadow').style.display=(n=='blueprint'||n=='neon')?'none':'';
+ document.querySelectorAll('.logo').forEach(e=>e.style.display=(n=='pixel'||n=='blueprint')?'none':'none');
+ document.querySelectorAll('.code').forEach(e=>e.style.stroke=n=='blueprint'?'#EAF4FF':n=='neon'?'#FF3DCB':'#6FE3A8');
+ document.querySelectorAll('.line').forEach(e=>e.style.stroke=n=='blueprint'?'#EAF4FF':'#9aa');
+ document.getElementById('floorLines').setAttribute('d','M0 960H720M0 1030H720M0 1120H720M0 1230H720');
+ document.getElementById('floorLines').style.stroke=n=='neon'?'#FF3DCB':n=='blueprint'?'rgba(255,255,255,.4)':'rgba(0,0,0,.18)';
+ document.getElementById('floorLines').style.display=(n=='flat'||n=='vector'||n=='paper')?'none':'';
+ // neon glow
+ document.getElementById('svg').style.filter=n=='neon'?'saturate(1.3)':'none';
+ document.getElementById('char').style.filter=n=='neon'?'drop-shadow(0 0 7px #2EF2FF) drop-shadow(0 0 16px #2EF2FF)':n=='paper'?'drop-shadow(0 8px 0 rgba(0,0,0,.22))':n=='vector'?'drop-shadow(0 26px 0 rgba(31,47,85,.12))':'none';
+ document.getElementById('bg').style.filter=n=='neon'?'drop-shadow(0 0 6px #FF3DCB)':n=='paper'?'drop-shadow(0 8px 0 rgba(0,0,0,.2))':'none';
+ if(n=='blueprint'){ann.innerHTML=`<path d="M250 250H470M250 240V260M470 240V260"/><text class="t" x="285" y="236" font-size="26">W = 540 mm</text><path d="M620 330V1010M610 330H630M610 1010H630"/><text class="t" x="632" y="680" font-size="24" transform="rotate(90 632 680)">h = 1.8 m</text><text class="t" x="40" y="1220" font-size="24">SCALE 1:20  |  PROJECT: WALK.CYCLE</text><path d="M40 1190H680" stroke-dasharray="10 8"/>`;}else ann.innerHTML='';
+}
+function lerp(a,b,x){return a+(b-a)*x}
+function frame(t,theme){
+ if(theme&&theme!==curTheme)applyTheme(theme);
+ if(curTheme=='paper')t=Math.floor(t*8)/8;
+ const f=1.9; const ph=t*Math.PI*2*f; // step frequency
+ const ox=360, oy=720;
+ const bob=-Math.abs(Math.sin(ph))*14;
+ document.getElementById('body').setAttribute('transform',`translate(${ox},${oy+bob}) rotate(3)`);
+ const A=28, th1=Math.sin(ph)*A, th2=-Math.sin(ph)*A;
+ const k1=Math.max(0,-Math.cos(ph))*38+4, k2=Math.max(0,Math.cos(ph))*38+4;
+ const set=(id,tr)=>document.getElementById(id).setAttribute('transform',tr);
+ set('legF',`rotate(${th1})`); set('shinF',`translate(0,150) rotate(${-k1*0+ (th1>0? -k1*0.2:k1)*-1*-1})`);
+ set('legB',`rotate(${th2})`); set('shinB',`translate(0,150) rotate(${(th2>0? -k2*0.2:k2)})`);
+ set('armB',`rotate(${Math.sin(ph+Math.PI)*6} 0 -245)`);
+ set('armF',`rotate(${Math.sin(ph)*3} 0 -245)`);
+ set('head',`translate(0,${Math.sin(ph*2)*3}) rotate(${Math.sin(ph)*2})`);
+ // parallax bg scroll
+ const sp=300, off=-((t*sp)%1440);
+ document.getElementById('bg').setAttribute('transform',`translate(${off},0)`);
+ const fl=document.getElementById('floorLines'); fl.setAttribute('transform',`translate(${-((t*sp*1.3)%240)},0)`);
+}
+const P=new URLSearchParams(location.search);applyTheme(P.get('theme')||'flat');frame(parseFloat(P.get('t')||0));
+window.frame=frame;window.applyTheme=applyTheme;
+</script></body></html>

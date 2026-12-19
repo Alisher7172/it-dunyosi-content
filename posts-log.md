@@ -9,3 +9,4 @@
 | 04 | Skillni Claude'ga qanday qo'shamiz? Reel (41 s) | rejalashtirilgan: 2026-12-14 18:54 (Riga) | lessons/04-skill-qoshish/ |
 | 05 | AI Video Editor | lessons/05-ai-video-editor | ready, post time TBD |
 | 05-hi | AI Video Editor (Hindi voice, English UI) | lessons/05-ai-video-editor-hindi | ready, user posts manually |
+| 06 | 10 ta AI animatsiya uslubi | ready, user posts manually |
